@@ -44,20 +44,45 @@ npx prisma db push
 
 After creating the initial migration, future deployments will use:
 
-## Option 1: Automatic Migration During Build (Recommended)
+## Option 1: Automatic Migration via GitHub Actions (Recommended)
 
-The `netlify.toml` is configured to run migrations automatically during each build. Just push your code and the migrations will run:
+Migrations are now run automatically via GitHub Actions when you push changes to the `main` branch. This is more reliable than running migrations during the Netlify build.
 
-```bash
-git add .
-git commit -m "Run database migrations"
-git push
-```
+### Setup (One-time)
 
-The build will automatically:
-1. Switch to PostgreSQL schema
-2. Run `prisma migrate deploy` (applies all pending migrations)
-3. Build your application
+1. **Add the GitHub Secret**:
+   - Go to your GitHub repository
+   - Navigate to: Settings → Secrets and variables → Actions
+   - Click "New repository secret"
+   - Name: `NETLIFY_DATABASE_URL_UNPOOLED`
+   - Value: Get it from Netlify:
+     ```bash
+     netlify env:get NETLIFY_DATABASE_URL_UNPOOLED
+     ```
+   - Click "Add secret"
+
+2. **The workflow will automatically run** when:
+   - You push to the `main` branch
+   - Migration files change (`prisma/migrations/**`)
+   - The Prisma schema changes (`prisma/schema.prisma`)
+
+### Manual Trigger
+
+You can also trigger migrations manually:
+- Go to your GitHub repository
+- Navigate to: Actions → "Run Prisma Migrations"
+- Click "Run workflow"
+
+### What Happens
+
+When migrations run:
+1. The workflow checks out your code
+2. Installs dependencies
+3. Switches Prisma schema to PostgreSQL
+4. Runs `prisma migrate deploy` against your Neon database
+5. Reports success/failure
+
+**Important:** `prisma migrate deploy` is **idempotent** - it only applies migrations that haven't been run yet. If all migrations are already applied, it will simply report "No pending migrations" and exit successfully. You don't need to worry about running migrations multiple times.
 
 ## Option 2: Run Migrations Manually via Netlify CLI
 
@@ -158,8 +183,14 @@ After running migrations, you can verify the tables were created:
 ## Current Migrations
 
 Your project has these migrations:
-- `20251207085858_init` - Initial schema (User, Geet, GeetContent, Submission)
-- `20251207095119_add_admin_application` - Admin application fields
+- `20251208010646_init` - Initial schema (User, Geet, GeetContent, Submission)
 
-These will be applied in order when you run `npm run db:migrate:deploy`.
+These will be applied in order when migrations run (via GitHub Actions or manually).
+
+## Important Notes
+
+- **Migrations are no longer run during Netlify builds** - this prevents build failures due to network issues
+- **Always use `NETLIFY_DATABASE_URL_UNPOOLED`** for migrations (not the pooled connection)
+- **Migrations run automatically** via GitHub Actions when you push schema/migration changes
+- **Netlify builds** now only generate the Prisma client and build the Next.js app (no database connection needed)
 
