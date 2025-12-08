@@ -166,7 +166,7 @@ export function SearchableLibrary({
               &rdquo;
             </p>
           )}
-          <ul className="space-y-3">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredGeets.map((geet) => {
               const content = geet.contents[0];
               const hasHindi = !!content?.hindi;
@@ -176,42 +176,42 @@ export function SearchableLibrary({
 
               return (
                 <li key={geet.id}>
-                  <Card className="hover:shadow-lg transition-all group cursor-pointer">
+                  <Card className="hover:shadow-lg transition-all group cursor-pointer h-full">
                     <Link href={`/geets/${geet.slug}`}>
-                      <CardContent className="p-5">
-                        <div className="flex items-start justify-between gap-3 mb-3">
-                          <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition-colors flex-1">
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <h3 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors flex-1 line-clamp-2">
                             {geet.canonicalTitle ?? "Untitled geet"}
                           </h3>
-                          <span className="text-muted-foreground group-hover:text-primary transition-colors text-xs mt-0.5">
+                          <span className="text-muted-foreground group-hover:text-primary transition-colors text-xs mt-0.5 flex-shrink-0">
                             →
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-1.5">
                           {hasHindi && (
-                            <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
+                            <Badge variant="outline" className="text-[9px] uppercase tracking-wide px-1.5 py-0.5 bg-blue-700 text-white border-blue-700">
                               Hindi
                             </Badge>
                           )}
                           {hasRoman && (
-                            <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
-                              Roman Hindi
+                            <Badge variant="outline" className="text-[9px] uppercase tracking-wide px-1.5 py-0.5 bg-blue-600 text-white border-blue-600">
+                              Roman
                             </Badge>
                           )}
                           {hasEnglish && (
-                            <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
+                            <Badge variant="outline" className="text-[9px] uppercase tracking-wide px-1.5 py-0.5 bg-blue-500 text-white border-blue-500">
                               English
                             </Badge>
                           )}
                           {hasMessage && (
-                            <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
+                            <Badge variant="outline" className="text-[9px] uppercase tracking-wide px-1.5 py-0.5 bg-blue-400 text-white border-blue-400">
                               Message
                             </Badge>
                           )}
                           {geet.youtubeUrl && (
-                            <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
-                              🎵 YouTube
+                            <Badge variant="outline" className="text-[9px] uppercase tracking-wide px-1.5 py-0.5 bg-blue-300 text-blue-900 border-blue-300">
+                              🎵
                             </Badge>
                           )}
                         </div>
