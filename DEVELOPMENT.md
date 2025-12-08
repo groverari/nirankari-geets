@@ -68,6 +68,42 @@ The project uses a script (`scripts/switch-db.js`) that:
 3. Regenerates the Prisma client
 
 The Prisma client code (`src/lib/prisma.ts`) automatically detects the database type from `DATABASE_URL`:
+
+- If `DATABASE_URL` starts with `postgresql://` or `postgres://` → Uses PostgreSQL
+- If `DATABASE_URL` starts with `file:` → Uses SQLite adapter
+
+## Database Query Options
+
+This project supports two ways to query the database:
+
+### Prisma (Recommended)
+- **Location:** `src/lib/prisma.ts`
+- **Use for:** Most queries - type-safe, easy to maintain
+- **Works with:** Both SQLite (local) and PostgreSQL (production)
+
+```typescript
+import { prisma } from '@/lib/prisma';
+
+const user = await prisma.user.findUnique({
+  where: { email: 'user@example.com' },
+});
+```
+
+### Neon Client (Raw SQL)
+- **Location:** `src/lib/neon.ts`
+- **Use for:** Complex queries, performance-critical operations
+- **Works with:** PostgreSQL only (not available with SQLite locally)
+
+```typescript
+import { getNeonSql } from '@/lib/neon';
+
+const sql = getNeonSql();
+if (sql) {
+  const [user] = await sql`SELECT * FROM "User" WHERE email = ${email}`;
+}
+```
+
+See `src/lib/neon-example.ts` for more examples.
 - If `DATABASE_URL` starts with `postgresql://` or `postgres://` → Uses PostgreSQL
 - If `DATABASE_URL` starts with `file:` → Uses SQLite adapter
 
