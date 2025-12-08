@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id                      String                  @id @default(cuid())
+  email                   String                  @unique
+  name                    String?
+  passwordHash            String
+  role                    Role                    @default(USER)
+  adminApplicationStatus  AdminApplicationStatus? @default(NONE)
+  adminApplicationMessage String?
+  adminApplicationDate    DateTime?
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @updatedAt
+  geets                   Geet[]                  @relation("UserGeets")
+  submissions             Submission[]
+}
+
+model Geet {
+  id             String        @id @default(cuid())
+  canonicalTitle String?
+  slug           String        @unique
+  status         GeetStatus    @default(PUBLISHED)
+  youtubeUrl     String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  createdById    String?
+  createdBy      User?         @relation("UserGeets", fields: [createdById], references: [id])
+  contents       GeetContent[]
+  submissions    Submission[]
+}
+
+model GeetContent {
+  id         String   @id @default(cuid())
+  geetId     String
+  hindi      String?
+  romanHindi String?
+  english    String?
+  message    String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  geet       Geet     @relation(fields: [geetId], references: [id])
+}
+
+model Submission {
+  id                  String           @id @default(cuid())
+  submittedById       String
+  geetId              String?
+  type                SubmissionType   @default(NEW_GEET)
+  submittedTitle      String?
+  submittedHindi      String?
+  submittedRomanHindi String?
+  submittedEnglish    String?
+  submittedMessage    String?
+  submittedYoutubeUrl String?
+  notes               String?
+  status              SubmissionStatus @default(PENDING)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  reviewedById        String?
+  reviewedAt          DateTime?
+  geet                Geet?            @relation(fields: [geetId], references: [id])
+  submittedBy         User             @relation(fields: [submittedById], references: [id])
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum GeetStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SubmissionType {
+  NEW_GEET
+  TRANSLATION
+  EDIT_SUGGESTION
+}
+
+enum SubmissionStatus {
+  PENDING
+  IN_REVIEW
+  ACCEPTED
+  REJECTED
+}
+
+enum AdminApplicationStatus {
+  NONE
+  PENDING
+  APPROVED
+  REJECTED
+}
