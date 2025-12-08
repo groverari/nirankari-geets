@@ -1,5 +1,5 @@
 [build]
-  command = "npm run db:prod && npm run build"
+  command = "npm run db:prod && npm run db:migrate:deploy && npm run build"
   publish = ".next"
 
 [[plugins]]
